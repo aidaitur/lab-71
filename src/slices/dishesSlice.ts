@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosApi from "../axiosApi";
-import { Dish } from "../types";
+import type {Dish} from "../types";
 
 interface State {
     items: Dish[];
