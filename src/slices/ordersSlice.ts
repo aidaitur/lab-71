@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosApi from "../axiosApi";
-import { Order } from "../types";
+import type {Order} from "../types";
 
 interface State {
     orders: Order[];

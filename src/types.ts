@@ -1,13 +1,17 @@
+// types.ts
 export interface Dish {
-    id: string;
+    id: number;
     title: string;
     price: number;
     image: string;
 }
 
+export interface CartItems {
+    [id: string]: number;
+}
+
 export interface Order {
-    id?: string;
-    items: Record<string, number>;
+    items: CartItems;
     name: string;
     address: string;
     phone: string;
