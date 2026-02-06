@@ -18,7 +18,7 @@ const DishItem = ({ dish }: DishItemProps) => {
                 width: "150px",
                 cursor: "pointer",
             }}
-            onClick={() => dispatch(addToCart(dish.id))}
+            onClick={() => dispatch(addToCart(String(dish.id)))}
         >
             <img src={dish.image} width="100%" alt={dish.title} />
             <h3>{dish.title}</h3>

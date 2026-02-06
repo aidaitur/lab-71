@@ -1,114 +1,92 @@
-import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { removeFromCart, clearCart } from "../slices/cartSlice";
-import { sendOrder } from "../slices/ordersSlice";
 import { useNavigate } from "react-router-dom";
 
-const CartPage = () => {
-    const cart = useAppSelector(state => state.cart.items);
-    const dishes = useAppSelector(state => state.dishes.items);
+interface CartItem {
+    id: string;
+    title: string;
+    qty: number;
+    price: number;
+}
+
+const CartPageSimple: React.FC = () => {
+    const cartRecord = useAppSelector((state) => state.cart.items);
+    const dishes = useAppSelector((state) => state.dishes.items);
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
-    const [name, setName] = useState("");
-    const [address, setAddress] = useState("");
-    const [phone, setPhone] = useState("");
 
-    const orderPrice = Object.entries(cart).reduce((sum, [id, qty]) => {
-        const dish = dishes.find(d => d.id.toString() === id);
-        return sum + (dish ? dish.price * qty : 0);
-    }, 0);
+    const cart: CartItem[] = Object.entries(cartRecord).map(([id, qty]) => {
+        const dish = dishes.find((d) => d.id.toString() === id);
+        return {
+            id,
+            title: dish ? dish.title : "Неизвестное блюдо",
+            qty,
+            price: dish ? dish.price : 0,
+        };
+    });
 
-    const delivery = Object.keys(cart).length > 0 ? 150 : 0;
+    const orderPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const delivery = cart.length > 0 ? 150 : 0;
     const total = orderPrice + delivery;
 
-    const handleOrder = () => {
-        dispatch(sendOrder({ items: cart, name, address, phone }));
-        dispatch(clearCart());
-        alert("Ваш заказ оформлен!");
-        navigate("/");
-    };
-
-    const isDisabled = !name || !address || !phone || Object.keys(cart).length === 0;
-
     return (
-        <div className="p-6 max-w-md mx-auto">
-            <h1 className="text-2xl font-bold mb-6 text-center text-orange-600">
-                Ваши заказы
-            </h1>
+        <div className="container py-5" style={{ maxWidth: "500px" }}>
+            <h1 className="mb-4 text-center text-black">Корзина</h1>
 
-            {Object.keys(cart).length === 0 ? (
-                <p className="text-center text-gray-500 mb-6">Ваша корзина пуста</p>
+            {cart.length === 0 ? (
+                <p className="text-center text-muted mb-4">Ваша корзина пуста</p>
             ) : (
-                <ul className="mb-4">
-                    {Object.entries(cart).map(([id, qty]) => {
-                        const dish = dishes.find(d => d.id.toString() === id);
-                        if (!dish) return null;
-                        return (
-                            <li key={id} className="flex justify-between items-center mb-2">
-                                <span>{dish.title} x {qty}</span>
-                                <button
-                                    className="text-red-500 hover:underline"
-                                    onClick={() => dispatch(removeFromCart(id))}
-                                >
-                                    Удалить
-                                </button>
-                            </li>
-                        );
-                    })}
+                <ul className="list-group mb-4">
+                    {cart.map((item: CartItem) => (
+                        <li
+                            key={item.id}
+                            className="list-group-item d-flex justify-content-between align-items-center"
+                        >
+                            <div>
+                                {item.title} x {item.qty} = {item.price * item.qty} сом
+                            </div>
+                            <button
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => dispatch(removeFromCart(item.id))}
+                            >
+                                Удалить
+                            </button>
+                        </li>
+                    ))}
                 </ul>
             )}
 
+            {cart.length > 0 && (
+                <div className="mb-4 p-3 bg-light rounded shadow-sm">
+                    <p>
+                        Цена заказа: <strong>{orderPrice} сом</strong>
+                    </p>
+                    <p>
+                        Доставка: <strong>{delivery} сом</strong>
+                    </p>
+                    <p className="fw-bold fs-5">Итого: {total} сом</p>
+                </div>
+            )}
 
-            <div className="mb-4 ms-3">
-                <p>Цена заказа: <span className="font-bold">{orderPrice} сом</span></p>
-                <p>Доставка: <span className="font-bold">{delivery} сом</span></p>
-                <p className="mt-2 text-lg font-bold">Итого: {total} сом</p>
-            </div>
-
-
-            <div className="mb-4">
-                <input
-                    type="text"
-                    placeholder="Имя"
-                    className="border p-2 w-full mb-2 rounded ms-3"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                />
-                <input
-                    type="text"
-                    placeholder="Адрес"
-                    className="border p-2 w-full mb-2 rounded ms-1"
-                    value={address}
-                    onChange={e => setAddress(e.target.value)}
-                />
-                <input
-                    type="text"
-                    placeholder="Телефон"
-                    className="border p-2 w-full mb-2 rounded ms-1"
-                    value={phone}
-                    onChange={e => setPhone(e.target.value)}
-                />
-            </div>
-
-            <div className="flex gap-4 mx-3">
+            <div className="d-flex gap-2">
                 <button
-                    className={`flex-1 py-2 rounded text-black ${isDisabled ? "bg-gray-400 cursor-not-allowed" : "bg-green-500 hover:bg-green-600"}`}
-                    disabled={isDisabled}
-                    onClick={handleOrder}
-                >
-                    Оформить заказ
-                </button>
-
-                <button
-                    className="flex-1 ms-3 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                    className="btn btn-secondary flex-grow-1"
                     onClick={() => navigate("/")}
                 >
                     Вернуться в меню
                 </button>
+                {cart.length > 0 && (
+                    <button
+                        className="btn btn-danger flex-grow-1"
+                        onClick={() => dispatch(clearCart())}
+                    >
+                        Очистить корзину
+                    </button>
+                )}
             </div>
         </div>
     );
 };
 
-export default CartPage;
+export default CartPageSimple;
